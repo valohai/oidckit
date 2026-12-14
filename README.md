@@ -12,14 +12,16 @@ For other providers, you may wish to also override some of the `Provider` functi
 
 ```python
 class AzureADOIDCConfig(OIDCProviderConfiguration):
-    op_authorization_endpoint = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize'
-    op_jwks_endpoint = 'https://login.microsoftonline.com/common/discovery/v2.0/keys'
-    op_token_endpoint = 'https://login.microsoftonline.com/common/oauth2/v2.0/token'
-    op_user_endpoint = 'https://graph.microsoft.com/oidc/userinfo'
-    rp_scopes = 'openid email profile'
-    rp_sign_algo = 'RS256'
-    rp_client_id = 'your application ID here'
-    rp_client_secret = 'your application secret here'
+    op_authorization_endpoint = (
+        "https://login.microsoftonline.com/common/oauth2/v2.0/authorize"
+    )
+    op_jwks_endpoint = "https://login.microsoftonline.com/common/discovery/v2.0/keys"
+    op_token_endpoint = "https://login.microsoftonline.com/common/oauth2/v2.0/token"
+    op_user_endpoint = "https://graph.microsoft.com/oidc/userinfo"
+    rp_scopes = "openid email profile"
+    rp_sign_algo = "RS256"
+    rp_client_id = "your application ID here"
+    rp_client_secret = "your application secret here"
 
 
 class AzureADOIDCProvider(OIDCProvider):
@@ -38,9 +40,9 @@ def initiate_login(request):
         auth_req = build_authentication_request(
             provider=provider,
             request=request,
-            redirect_uri='http://absolute-url-to-your-callback-view/',
+            redirect_uri="http://absolute-url-to-your-callback-view/",
         )
-        request.session['auth_state'] = auth_req.auth_state.asdict()
+        request.session["auth_state"] = auth_req.auth_state.asdict()
     return HttpResponseRedirect(auth_req.redirect_url)
 ```
 
@@ -51,10 +53,10 @@ Then, the callback view, using the same provider class, and the state we just st
 def authentication_callback(request):
     with AzureADOIDCProvider() as provider:
         auth_resp = process_callback_data(
-            auth_state=request.session.pop('auth_state'),
-            code=request.GET.get('code'),
+            auth_state=request.session.pop("auth_state"),
+            code=request.GET.get("code"),
             provider=provider,
-            state=request.GET.get('state'),
+            state=request.GET.get("state"),
         )
 ```
 
