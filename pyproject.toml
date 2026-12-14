@@ -20,7 +20,7 @@ dependencies = [
     "requests",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "pytest",
     "pytest-cov",
