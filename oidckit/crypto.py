@@ -1,5 +1,6 @@
 import secrets
 import string
+from typing import cast
 
 from josepy import JWK, JWS, Header
 
@@ -11,20 +12,20 @@ def decode_jws(
     key: dict,
     expected_algorithm: str,
     verify: bool = True,
-) -> dict:
+) -> bytes:
     jws = JWS.from_compact(payload)
     if verify:
-        try:
-            alg = jws.signature.combined.alg.name
-        except KeyError as exc:
-            raise OIDCError("No alg value found in header") from exc
+        alg_obj = jws.signature.combined.alg
+        if alg_obj is None:
+            raise OIDCError("No alg value found in header")
+        alg = alg_obj.name
 
         if alg != expected_algorithm:
             raise OIDCError(
                 f"Algorithm mismatch: offered {alg} is not expected {expected_algorithm}",
             )
 
-        jwk = JWK.from_json(key)
+        jwk = cast(JWK, JWK.from_json(key))
         if not jws.verify(jwk):
             raise OIDCError("JWS token verification failed.")
 
@@ -50,7 +51,7 @@ def get_key_from_keyset_json(keyset_json: dict, token: bytes) -> dict:
 
 
 def get_random_string(
-    length=12,
-    keyspace=(string.ascii_lowercase + string.ascii_uppercase + string.digits),
-):
+    length: int = 12,
+    keyspace: str = (string.ascii_lowercase + string.ascii_uppercase + string.digits),
+) -> str:
     return "".join(secrets.choice(keyspace) for i in range(length))

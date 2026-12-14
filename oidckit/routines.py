@@ -16,8 +16,8 @@ def build_authentication_request(
     request: object | None = None,
     redirect_uri: str,
     state: str | None = None,
-    state_size: int | None = 32,
-    nonce_size: int | None = 32,
+    state_size: int = 32,
+    nonce_size: int = 32,
 ) -> AuthenticationRequest:
     if not state:
         state = get_random_string(state_size)

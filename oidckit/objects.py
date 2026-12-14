@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from oidckit.provider import OIDCProvider
@@ -9,12 +9,17 @@ class AuthenticationState:
     redirect_uri: str
     nonce: str | None = None
 
-    def __init__(self, state, redirect_uri, nonce=None):
+    def __init__(
+        self,
+        state: str,
+        redirect_uri: str,
+        nonce: str | None = None,
+    ) -> None:
         self.state = state
         self.redirect_uri = redirect_uri
         self.nonce = nonce
 
-    def asdict(self):
+    def asdict(self) -> dict[str, Any]:
         return vars(self)
 
 
@@ -26,20 +31,25 @@ class AuthenticationResult:
     _decoded_id_token: dict | None = None
     _decoded_access_token: dict | None = None
 
-    def __init__(self, provider, auth_state, token):
+    def __init__(
+        self,
+        provider: "OIDCProvider",
+        auth_state: AuthenticationState,
+        token: dict,
+    ) -> None:
         self.provider = provider
         self.auth_state = auth_state
         self.token = token
 
     @property
-    def id_token(self):
+    def id_token(self) -> str:
         return self.token["id_token"]
 
     @property
-    def access_token(self):
+    def access_token(self) -> str:
         return self.token["access_token"]
 
-    def get_user_info(self):
+    def get_user_info(self) -> dict | None:
         if not self._user_info:
             self._user_info = self.provider.retrieve_user_info(auth_result=self)
         return self._user_info
@@ -76,6 +86,11 @@ class AuthenticationRequest:
     redirect_url: str
     auth_state: AuthenticationState
 
-    def __init__(self, *, redirect_url, auth_state):
+    def __init__(
+        self,
+        *,
+        redirect_url: str,
+        auth_state: AuthenticationState,
+    ) -> None:
         self.redirect_url = redirect_url
         self.auth_state = auth_state
