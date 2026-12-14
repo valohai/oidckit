@@ -41,13 +41,14 @@ include = [
 ignore = [
     "E501",
 ]
-select = [
+extend-select = [
     "B",
     "COM",
     "E",
     "F",
     "I",
     "TID",
+    "UP",
     "W",
 ]
 

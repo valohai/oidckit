@@ -1,4 +1,3 @@
-from typing import Optional, Union
 from urllib.parse import urlencode
 
 from oidckit.crypto import get_random_string
@@ -14,11 +13,11 @@ from oidckit.provider import OIDCProvider
 def build_authentication_request(
     provider: OIDCProvider,
     *,
-    request: Optional[object] = None,
+    request: object | None = None,
     redirect_uri: str,
-    state: Optional[str] = None,
-    state_size: Optional[int] = 32,
-    nonce_size: Optional[int] = 32,
+    state: str | None = None,
+    state_size: int | None = 32,
+    nonce_size: int | None = 32,
 ) -> AuthenticationRequest:
     if not state:
         state = get_random_string(state_size)
@@ -47,9 +46,9 @@ def build_authentication_request(
 def process_callback_data(
     *,
     provider: OIDCProvider,
-    code: Optional[str],
-    state: Optional[str],
-    auth_state: Union[AuthenticationState, dict],
+    code: str | None,
+    state: str | None,
+    auth_state: AuthenticationState | dict,
     verify: bool = True,
 ) -> AuthenticationResult:
     if not (code and state):

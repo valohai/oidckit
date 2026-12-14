@@ -1,5 +1,4 @@
 import json
-from typing import Optional
 
 import requests
 
@@ -74,16 +73,15 @@ class OIDCProvider:
         return response.json()
 
     def retrieve_token_key(self, token) -> dict:
-        if self.config.rp_sign_algo.startswith("RS"):
-            if self.config.op_jwks_endpoint:
-                if not self._jwks_data:
-                    response = self.session.get(self.config.op_jwks_endpoint)
-                    RemoteError.raise_from_status(response)
-                    self._jwks_data = response.json()
-                return get_key_from_keyset_json(
-                    keyset_json=self._jwks_data,
-                    token=token,
-                )
+        if self.config.rp_sign_algo.startswith("RS") and self.config.op_jwks_endpoint:
+            if not self._jwks_data:
+                response = self.session.get(self.config.op_jwks_endpoint)
+                RemoteError.raise_from_status(response)
+                self._jwks_data = response.json()
+            return get_key_from_keyset_json(
+                keyset_json=self._jwks_data,
+                token=token,
+            )
         raise NotImplementedError("No idea how to get token key – subclass, please")
 
     def get_payload_data(self, token: bytes, key: dict, verify: bool = True):
@@ -97,7 +95,7 @@ class OIDCProvider:
     def decode_token(
         self,
         token: str,
-        nonce: Optional[str] = None,
+        nonce: str | None = None,
         verify: bool = True,
     ) -> dict:
         token = str(token).encode("utf-8")
@@ -112,7 +110,7 @@ class OIDCProvider:
                 )
         return payload
 
-    def retrieve_user_info(self, auth_result: AuthenticationResult) -> Optional[dict]:
+    def retrieve_user_info(self, auth_result: AuthenticationResult) -> dict | None:
         if not self.config.op_user_endpoint:
             return None
         user_response = self.session.get(

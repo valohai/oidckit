@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from oidckit.provider import OIDCProvider
@@ -7,7 +7,7 @@ if TYPE_CHECKING:
 class AuthenticationState:
     state: str
     redirect_uri: str
-    nonce: Optional[str] = None
+    nonce: str | None = None
 
     def __init__(self, state, redirect_uri, nonce=None):
         self.state = state
@@ -22,9 +22,9 @@ class AuthenticationResult:
     provider: "OIDCProvider"
     auth_state: AuthenticationState
     token: dict
-    _user_info: Optional[dict] = None
-    _decoded_id_token: Optional[dict] = None
-    _decoded_access_token: Optional[dict] = None
+    _user_info: dict | None = None
+    _decoded_id_token: dict | None = None
+    _decoded_access_token: dict | None = None
 
     def __init__(self, provider, auth_state, token):
         self.provider = provider
