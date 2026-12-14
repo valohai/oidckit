@@ -11,12 +11,12 @@ class RemoteError(requests.RequestException, OIDCError):
     """
 
     @classmethod
-    def raise_from_status(cls, response: requests.Response):
+    def raise_from_status(cls, response: requests.Response) -> None:
         try:
             response.raise_for_status()
         except requests.HTTPError as he:
             raise cls(
-                he.response.text,
+                response.text,
                 request=he.request,
-                response=he.response,
+                response=response,
             ) from he

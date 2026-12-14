@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Unobtrusive pluggable OpenID Connect"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 authors = [
     { name = "Valohai" },
 ]
@@ -16,14 +16,15 @@ maintainers = [
     { name = "Aarni Koskela", email = "akx@iki.fi" },
 ]
 dependencies = [
-    "josepy>=2.0.0",
+    "josepy>=2.3.0",
     "requests",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "pytest",
     "pytest-cov",
+    "ty>=1.4.0",
 ]
 
 [project.urls]
@@ -41,13 +42,14 @@ include = [
 ignore = [
     "E501",
 ]
-select = [
+extend-select = [
     "B",
     "COM",
     "E",
     "F",
     "I",
     "TID",
+    "UP",
     "W",
 ]
 

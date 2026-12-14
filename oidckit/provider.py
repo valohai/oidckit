@@ -1,5 +1,6 @@
 import json
-from typing import Optional
+from types import TracebackType
+from typing import Self
 
 import requests
 
@@ -24,19 +25,24 @@ class OIDCProvider:
     nonce_size: int = 32
     state_size: int = 32
 
-    _session = None
-    _jwks_data = None
+    _session: requests.Session | None = None
+    _jwks_data: dict | None = None
 
     @property
-    def session(self):
+    def session(self) -> requests.Session:
         if not self._session:
             self._session = requests.Session()
         return self._session
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         self.session.close()
 
     def build_authentication_request_params(
@@ -44,7 +50,7 @@ class OIDCProvider:
         *,
         redirect_uri: str,
         state: str,
-        request=None,
+        request: object | None = None,
     ) -> dict:
         return {
             "client_id": self.config.rp_client_id,
@@ -59,7 +65,7 @@ class OIDCProvider:
         *,
         code: str,
         auth_state: AuthenticationState,
-    ):
+    ) -> dict:
         return {
             "client_id": self.config.rp_client_id,
             "client_secret": self.config.rp_client_secret,
@@ -73,20 +79,19 @@ class OIDCProvider:
         RemoteError.raise_from_status(response)
         return response.json()
 
-    def retrieve_token_key(self, token) -> dict:
-        if self.config.rp_sign_algo.startswith("RS"):
-            if self.config.op_jwks_endpoint:
-                if not self._jwks_data:
-                    response = self.session.get(self.config.op_jwks_endpoint)
-                    RemoteError.raise_from_status(response)
-                    self._jwks_data = response.json()
-                return get_key_from_keyset_json(
-                    keyset_json=self._jwks_data,
-                    token=token,
-                )
+    def retrieve_token_key(self, token: bytes) -> dict:
+        if self.config.rp_sign_algo.startswith("RS") and self.config.op_jwks_endpoint:
+            if not self._jwks_data:
+                response = self.session.get(self.config.op_jwks_endpoint)
+                RemoteError.raise_from_status(response)
+                self._jwks_data = response.json()
+            return get_key_from_keyset_json(
+                keyset_json=self._jwks_data,
+                token=token,
+            )
         raise NotImplementedError("No idea how to get token key – subclass, please")
 
-    def get_payload_data(self, token: bytes, key: dict, verify: bool = True):
+    def get_payload_data(self, token: bytes, key: dict, verify: bool = True) -> bytes:
         return decode_jws(
             payload=token,
             key=key,
@@ -97,12 +102,12 @@ class OIDCProvider:
     def decode_token(
         self,
         token: str,
-        nonce: Optional[str] = None,
+        nonce: str | None = None,
         verify: bool = True,
     ) -> dict:
-        token = str(token).encode("utf-8")
-        key = self.retrieve_token_key(token)
-        payload_data = self.get_payload_data(token, key, verify=verify)
+        token_bytes = str(token).encode("utf-8")
+        key = self.retrieve_token_key(token_bytes)
+        payload_data = self.get_payload_data(token_bytes, key, verify=verify)
         payload = json.loads(payload_data)
         if nonce and verify:
             token_nonce = payload.get("nonce")
@@ -112,7 +117,7 @@ class OIDCProvider:
                 )
         return payload
 
-    def retrieve_user_info(self, auth_result: AuthenticationResult) -> Optional[dict]:
+    def retrieve_user_info(self, auth_result: AuthenticationResult) -> dict | None:
         if not self.config.op_user_endpoint:
             return None
         user_response = self.session.get(
